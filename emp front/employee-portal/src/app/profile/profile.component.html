@@ -1,0 +1,102 @@
+<div class="profile-container">
+  <div class="back-nav">
+    <button class="back-btn" (click)="goBack()">← Back</button>
+  </div>
+  
+  <!-- Loading State -->
+  <div *ngIf="isLoading" class="loading-card">
+    <div class="loading-spinner"></div>
+    <p>Loading profile...</p>
+  </div>
+
+  <!-- Error State -->
+  <div *ngIf="errorMessage && !isLoading" class="error-card">
+    <h3>Error</h3>
+    <p>{{ errorMessage }}</p>
+    <button class="retry-btn" (click)="loadProfile()">Retry</button>
+  </div>
+
+  <!-- Profile Data -->
+  <div *ngIf="profileData && !isLoading" class="profile-card">
+    <div class="profile-header">
+      <div class="profile-avatar">
+        <span class="avatar-initial">{{ profileData.Fname.charAt(0) }}{{ profileData.Lname.charAt(0) }}</span>
+      </div>
+      <div class="profile-title">
+        <h2>{{ profileData.Fname }} {{ profileData.Lname }}</h2>
+        <p class="employee-id">Employee ID: {{ profileData.Pernr }}</p>
+      </div>
+    </div>
+
+    <div class="profile-sections">
+      <!-- Personal Information -->
+      <div class="section">
+        <h3>Personal Information</h3>
+        <div class="info-grid">
+          <div class="info-row">
+            <span class="label">First Name:</span>
+            <span class="value">{{ profileData.Fname || 'Not Available' }}</span>
+          </div>
+          <div class="info-row">
+            <span class="label">Last Name:</span>
+            <span class="value">{{ profileData.Lname || 'Not Available' }}</span>
+          </div>
+          <div class="info-row">
+            <span class="label">Gender:</span>
+            <span class="value">{{ getGenderDisplay(profileData.Gender) }}</span>
+          </div>
+          <div class="info-row">
+            <span class="label">Nationality:</span>
+            <span class="value">{{ profileData.Nationality || 'Not Available' }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Address Information -->
+      <div class="section">
+        <h3>Address Information</h3>
+        <div class="info-grid">
+          <div class="info-row">
+            <span class="label">Address:</span>
+            <span class="value">{{ profileData.Address || 'Not Available' }}</span>
+          </div>
+          <div class="info-row">
+            <span class="label">City:</span>
+            <span class="value">{{ profileData.City || 'Not Available' }}</span>
+          </div>
+          <div class="info-row">
+            <span class="label">State:</span>
+            <span class="value">{{ profileData.State || 'Not Available' }}</span>
+          </div>
+          <div class="info-row">
+            <span class="label">Country:</span>
+            <span class="value">{{ profileData.Country || 'Not Available' }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Company Information -->
+      <div class="section">
+        <h3>Company Information</h3>
+        <div class="info-grid">
+          <div class="info-row">
+            <span class="label">Company Code:</span>
+            <span class="value">{{ profileData.CompanyCode || 'Not Available' }}</span>
+          </div>
+          <div class="info-row">
+            <span class="label">Cost Center:</span>
+            <span class="value">{{ profileData.CostCenter || 'Not Available' }}</span>
+          </div>
+          <div class="info-row">
+            <span class="label">Job Position:</span>
+            <span class="value">{{ profileData.JobPosition || 'Not Available' }}</span>
+          </div>
+          <div class="info-row">
+            <span class="label">Job:</span>
+            <span class="value">{{ profileData.Job || 'Not Available' }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

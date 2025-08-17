@@ -1,0 +1,170 @@
+<div class="payslip-container">
+  <div class="back-nav">
+    <button class="back-btn" (click)="goBack()">← Back</button>
+  </div>
+
+  <!-- Header Section -->
+  <div class="header-section">
+    <h1>Payslip Management</h1>
+    <div class="action-buttons" *ngIf="!showEmailForm && payslipData.length > 0">
+      <button class="preview-btn" (click)="previewPayslip()" [disabled]="previewLoading">
+        <span *ngIf="previewLoading">Loading...</span>
+        <span *ngIf="!previewLoading">👁️ Preview PDF</span>
+      </button>
+      <button class="email-btn" (click)="toggleEmailForm()">
+        📧 Email Payslip
+      </button>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="isLoading" class="loading-card">
+    <div class="loading-spinner"></div>
+    <p>Loading payslip...</p>
+  </div>
+
+  <!-- Error State -->
+  <div *ngIf="errorMessage && !isLoading" class="error-card">
+    <h3>Error</h3>
+    <p>{{ errorMessage }}</p>
+    <button class="retry-btn" (click)="loadPayslip()">Retry</button>
+  </div>
+
+  <!-- Email Form -->
+  <div *ngIf="showEmailForm" class="email-form-card">
+    <div class="card-header">
+      <h2>Email Payslip</h2>
+      <button class="close-btn" (click)="toggleEmailForm()">×</button>
+    </div>
+    <form (ngSubmit)="sendEmail()" #emailForm="ngForm">
+      <div class="form-group">
+        <label for="email">Email Address:</label>
+        <input
+          type="email"
+          id="email"
+          name="email"
+          [(ngModel)]="emailAddress"
+          required
+          placeholder="Enter email address"
+          [disabled]="emailLoading"
+          class="form-control"
+        />
+      </div>
+      
+      <div class="email-message" *ngIf="emailMessage" [ngClass]="{'success': emailSuccess, 'error': !emailSuccess}">
+        {{ emailMessage }}
+      </div>
+      
+      <div class="form-actions">
+        <button type="submit" class="send-btn" [disabled]="!emailForm.valid || emailLoading">
+          <span *ngIf="emailLoading">Sending...</span>
+          <span *ngIf="!emailLoading">Send Email</span>
+        </button>
+        <button type="button" class="cancel-btn" (click)="toggleEmailForm()" [disabled]="emailLoading">Cancel</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- No Data State -->
+  <div *ngIf="!isLoading && !errorMessage && payslipData.length === 0" class="no-data-card">
+    <div class="no-data-icon">💰</div>
+    <h3>No Payslip Data Found</h3>
+    <p>No payslip information is available at this time.</p>
+  </div>
+
+  <!-- Payslip Data -->
+  <div *ngIf="!isLoading && !errorMessage && payslipData.length > 0" class="payslip-cards">
+    <div *ngFor="let slip of payslipData; let i = index" class="payslip-card">
+      <div class="payslip-header">
+        <div class="company-info">
+          <h2>EMPLOYEE PAYSLIP</h2>
+          <p class="period">Pay Period: {{ getCurrentDate() }}</p>
+        </div>
+        <div class="payslip-id">#{{ i + 1 }}</div>
+      </div>
+
+      <div class="employee-section">
+        <h3>Employee Information</h3>
+        <div class="info-grid">
+          <div class="info-row">
+            <span class="label">Employee ID:</span>
+            <span class="value">{{ slip.EmpId }}</span>
+          </div>
+          <div class="info-row">
+            <span class="label">Name:</span>
+            <span class="value">{{ slip.Name }}</span>
+          </div>
+          <div class="info-row">
+            <span class="label">Gender:</span>
+            <span class="value">{{ getGenderDisplay(slip.Gender) }}</span>
+          </div>
+          <div class="info-row">
+            <span class="label">Nationality:</span>
+            <span class="value">{{ slip.Nationality }}</span>
+          </div>
+          <div class="info-row">
+            <span class="label">Company Code:</span>
+            <span class="value">{{ slip.CompanyCode }}</span>
+          </div>
+          <div class="info-row">
+            <span class="label">Cost Center:</span>
+            <span class="value">{{ slip.CostCenter }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="payroll-section">
+        <h3>Payroll Details</h3>
+        <div class="payroll-grid">
+          <div class="payroll-item">
+            <div class="item-header">
+              <span class="item-label">Pay Scale Group</span>
+              <span class="item-value">{{ slip.PscaleGroup }}</span>
+            </div>
+          </div>
+          <div class="payroll-item">
+            <div class="item-header">
+              <span class="item-label">Pay Scale Level</span>
+              <span class="item-value">{{ slip.PsLevel }}</span>
+            </div>
+          </div>
+          <div class="payroll-item">
+            <div class="item-header">
+              <span class="item-label">Position</span>
+              <span class="item-value">{{ slip.Stell || 'Not Specified' }}</span>
+            </div>
+          </div>
+          <div class="payroll-item">
+            <div class="item-header">
+              <span class="item-label">Wage Type</span>
+              <span class="item-value">{{ slip.WageType }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="salary-section">
+        <h3>Salary Information</h3>
+        <div class="salary-details">
+          <div class="salary-row main-amount">
+            <span class="salary-label">Base Amount</span>
+            <span class="salary-value">{{ formatCurrency(slip.Amount, slip.CurrencyKey) }}</span>
+          </div>
+          <div class="salary-row">
+            <span class="salary-label">Working Hours</span>
+            <span class="salary-value">{{ formatHours(slip.WorkingHours) }}</span>
+          </div>
+          <div class="salary-row">
+            <span class="salary-label">Currency</span>
+            <span class="salary-value">{{ slip.CurrencyKey }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="payslip-footer">
+        <p class="disclaimer">This is a computer-generated payslip and does not require a signature.</p>
+        <p class="generated-date">Generated on: {{ getCurrentDate() }}</p>
+      </div>
+    </div>
+  </div>
+</div>

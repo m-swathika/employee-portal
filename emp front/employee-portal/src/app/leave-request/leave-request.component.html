@@ -1,0 +1,115 @@
+<div class="leave-request-container">
+  <div class="back-nav">
+    <button class="back-btn" (click)="goBack()">← Back</button>
+  </div>
+
+  <!-- Header Section -->
+  <div class="header-section">
+    <h1>Leave Management</h1>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="isLoading" class="loading-card">
+    <div class="loading-spinner"></div>
+    <p>Loading leave requests...</p>
+  </div>
+
+  <!-- Error State -->
+  <div *ngIf="errorMessage && !isLoading" class="error-card">
+    <h3>Error</h3>
+    <p>{{ errorMessage }}</p>
+    <button class="retry-btn" (click)="loadLeaveRequests()">Retry</button>
+  </div>
+
+  <!-- New Leave Request Form -->
+  <div *ngIf="showNewRequestForm" class="leave-request-card">
+    <div class="card-header">
+      <h2>Request New Leave</h2>
+      <button class="close-btn" (click)="toggleNewRequestForm()">×</button>
+    </div>
+    <form (ngSubmit)="onSubmit()" #leaveForm="ngForm">
+      <div class="form-group">
+        <label for="leaveType">Leave Type:</label>
+        <select id="leaveType" name="leaveType" [(ngModel)]="newLeaveRequest.leaveType" required>
+          <option value="sick">Sick Leave</option>
+          <option value="vacation">Vacation</option>
+          <option value="personal">Personal Leave</option>
+          <option value="emergency">Emergency Leave</option>
+        </select>
+      </div>
+      
+      <div class="form-group">
+        <label for="startDate">Start Date:</label>
+        <input type="date" id="startDate" name="startDate" [(ngModel)]="newLeaveRequest.startDate" required>
+      </div>
+      
+      <div class="form-group">
+        <label for="endDate">End Date:</label>
+        <input type="date" id="endDate" name="endDate" [(ngModel)]="newLeaveRequest.endDate" required>
+      </div>
+      
+      <div class="form-group">
+        <label for="reason">Reason:</label>
+        <textarea id="reason" name="reason" [(ngModel)]="newLeaveRequest.reason" rows="4" placeholder="Enter reason for leave" required></textarea>
+      </div>
+      
+      <div class="form-actions">
+        <button type="submit" class="submit-btn" [disabled]="!leaveForm.valid">Submit Request</button>
+        <button type="button" class="cancel-btn" (click)="toggleNewRequestForm()">Cancel</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Leave Requests History -->
+  <div *ngIf="!isLoading && !errorMessage" class="leave-history-section">
+    <h2>Your Leave History</h2>
+    
+    <div *ngIf="leaveRequests.length === 0" class="no-data-card">
+      <div class="no-data-icon">📅</div>
+      <h3>No Leave Records Found</h3>
+      <p>You haven't taken any leave yet or no records are available.</p>
+    </div>
+
+    <div *ngIf="leaveRequests.length > 0" class="leave-cards-grid">
+      <div *ngFor="let leave of leaveRequests; let i = index" class="leave-card">
+        <div class="leave-card-header">
+          <div class="leave-type-badge" [ngClass]="'badge-' + leave.Awart">
+            {{ getLeaveTypeDisplay(leave.Awart) }}
+          </div>
+          <div class="leave-id">#{{ i + 1 }}</div>
+        </div>
+        
+        <div class="leave-details">
+          <div class="detail-row">
+            <span class="label">Employee ID:</span>
+            <span class="value">{{ leave.Pernr }}</span>
+          </div>
+          <div class="detail-row">
+            <span class="label">Leave Type Code:</span>
+            <span class="value">{{ leave.Awart }}</span>
+          </div>
+          <div class="detail-row">
+            <span class="label">Absence Days:</span>
+            <span class="value highlight">{{ formatDays(leave.Abwtg) }}</span>
+          </div>
+          <div class="detail-row">
+            <span class="label">Standard Hours:</span>
+            <span class="value">{{ formatHours(leave.Stdaz) }}</span>
+          </div>
+          <div class="detail-row">
+            <span class="label">Absence Hours:</span>
+            <span class="value">{{ formatHours(leave.Abrtg) }}</span>
+          </div>
+          <div class="detail-row">
+            <span class="label">Total Days Count:</span>
+            <span class="value highlight">{{ formatDays(leave.Anzhl) }}</span>
+          </div>
+        </div>
+        
+        <div class="leave-status">
+          <span class="status-badge status-approved">Approved</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

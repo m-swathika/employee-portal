@@ -1,0 +1,31 @@
+<div class="home-container">
+  <header class="header">
+    <h1>Employee Portal</h1>
+    <div class="welcome-section">
+      <span class="welcome-text">Welcome, {{ userName }}</span>
+      <button class="logout-btn" (click)="logout()">Logout</button>
+    </div>
+  </header>
+  
+  <main class="main-content">
+    <div class="dashboard-grid">
+      <div class="dashboard-card" (click)="navigateToProfile()">
+        <div class="card-icon">👤</div>
+        <h3>Profile</h3>
+        <p>View and update your personal information</p>
+      </div>
+      
+      <div class="dashboard-card" (click)="navigateToLeaveRequest()">
+        <div class="card-icon">📅</div>
+        <h3>Leave Request</h3>
+        <p>Apply for leaves and view leave history</p>
+      </div>
+      
+      <div class="dashboard-card" (click)="navigateToPayslip()">
+        <div class="card-icon">💰</div>
+        <h3>Payslip</h3>
+        <p>Download your salary slips and tax documents</p>
+      </div>
+    </div>
+  </main>
+</div>
